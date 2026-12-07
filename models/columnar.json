@@ -1,0 +1,15 @@
+{
+  "presence_threshold": 0.1,
+  "extent_cutpoints": [
+    0.21468505597775056,
+    0.35488928247688106
+  ],
+  "levels": [
+    "none",
+    "small",
+    "moderate",
+    "extensive"
+  ],
+  "extent_definition": "columnar box area / cervix box area",
+  "chosen_on": "threshold: validation F1; cut-points: tertiles of labeled extent on training images"
+}

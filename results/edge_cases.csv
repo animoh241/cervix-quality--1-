@@ -1,0 +1,3 @@
+group,n_test,mean_vit_confidence
+Images I labeled differently on the two passes,3,0.5933388471603394
+All other test images,95,0.7104156613349915

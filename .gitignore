@@ -1,0 +1,10 @@
+work/
+space/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/images/
+to_label/
+*.zip
+runs/
+models/vit_best.pt

@@ -1,0 +1,4 @@
+label,test,train,val,total
+usable,11,48,10,69
+limited,22,105,23,150
+unusable,65,304,65,434

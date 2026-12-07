@@ -1,0 +1,17 @@
+{
+  "vit_weight": 0.8,
+  "bias": [
+    0.0,
+    0.75,
+    0.0
+  ],
+  "w_vit": 0.8,
+  "bias_usable": 0.0,
+  "bias_limited": 0.75,
+  "chosen_on": "validation split (macro F1 + QWK)",
+  "classes": [
+    "usable",
+    "limited",
+    "unusable"
+  ]
+}

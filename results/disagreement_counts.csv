@@ -1,0 +1,5 @@
+case,n_test_images
+Both right,47
+Both wrong,20
+"ViT right, rules wrong",17
+"Rules right, ViT wrong",14

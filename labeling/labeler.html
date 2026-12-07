@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cervix Image Quality Labeler</title>
+<!-- AI-generated (Claude, Anthropic) labeling tool for this project; see ATTRIBUTION.md -->
+<style>
+  :root { --bg:#14161a; --panel:#1e2127; --text:#e8e8e8; --muted:#9aa0a6; --accent:#4f8cff;
+          --usable:#2e9e5b; --limited:#d9a01e; --unusable:#d24b4b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:10px 16px; background:var(--panel); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  button, label.btn { background:#2b3038; color:var(--text); border:1px solid #3a404a; border-radius:6px;
+           padding:6px 10px; font-size:13px; cursor:pointer; }
+  button:hover, label.btn:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  main { display:grid; grid-template-columns: 1fr 330px; height: calc(100vh - 52px); }
+  #stage { position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  canvas { max-width:100%; max-height:100%; cursor:crosshair; }
+  aside { background:var(--panel); padding:12px 14px; overflow-y:auto; font-size:13px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:16px 0 6px; }
+  .classes { display:flex; gap:6px; }
+  .classes button { flex:1; font-weight:600; }
+  .classes button.sel[data-c="usable"] { background:var(--usable); border-color:var(--usable); }
+  .classes button.sel[data-c="limited"] { background:var(--limited); border-color:var(--limited); color:#111; }
+  .classes button.sel[data-c="unusable"] { background:var(--unusable); border-color:var(--unusable); }
+  .reasons { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .reasons button { text-align:left; font-size:12px; }
+  .reasons button.sel { background:#3b4a66; border-color:var(--accent); }
+  .boxmodes { display:flex; gap:6px; }
+  .boxmodes button.sel { outline:2px solid var(--accent); }
+  .kbd { display:inline-block; min-width:16px; padding:0 4px; border:1px solid #555; border-radius:3px;
+         font-size:11px; text-align:center; color:var(--muted); margin-right:4px; }
+  #fname { font-family: ui-monospace, monospace; font-size:12px; color:var(--muted); word-break:break-all; }
+  #stats div { display:flex; justify-content:space-between; }
+  .hint { color:var(--limited); font-size:12px; margin-top:6px; min-height:16px; }
+  .mode { padding:4px 8px; border-radius:4px; background:#5a3d8a; font-size:12px; display:none; }
+  #help { color:var(--muted); line-height:1.5; font-size:12px; }
+  #empty { color:var(--muted); text-align:center; line-height:1.7; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cervix Image Quality Labeler</h1>
+  <label class="btn">Open image folder<input id="folder" type="file" webkitdirectory multiple hidden></label>
+  <label class="btn">Resume from labels.csv<input id="resume" type="file" accept=".csv" hidden></label>
+  <button id="exportBtn" class="primary">Export CSVs</button>
+  <button id="consBtn">Start consistency check (50)</button>
+  <span id="modeTag" class="mode">CONSISTENCY MODE: previous labels hidden</span>
+  <span id="progress" style="margin-left:auto;color:var(--muted)"></span>
+</header>
+<main>
+  <div id="stage">
+    <div id="empty">Click <b>Open image folder</b> and choose the <code>to_label</code> folder.<br>
+      Labels autosave in this browser. Click <b>Export CSVs</b> often as a backup.</div>
+    <canvas id="cv" style="display:none"></canvas>
+  </div>
+  <aside>
+    <div id="fname">No image</div>
+    <h2>Class</h2>
+    <div class="classes">
+      <button data-c="usable"><span class="kbd">1</span>Usable</button>
+      <button data-c="limited"><span class="kbd">2</span>Limited</button>
+      <button data-c="unusable"><span class="kbd">3</span>Unusable</button>
+    </div>
+    <h2>Reasons (limited / unusable)</h2>
+    <div class="reasons" id="reasons"></div>
+    <h2>Boxes (drag on image)</h2>
+    <div class="boxmodes">
+      <button data-b="0"><span class="kbd">C</span>Cervix</button>
+      <button data-b="1"><span class="kbd">O</span>Os</button>
+      <button data-b="2"><span class="kbd">E</span>Columnar</button>
+    </div>
+    <div style="margin-top:6px"><button id="undoBox"><span class="kbd">Z</span>Undo box</button>
+      <button id="clearBox"><span class="kbd">X</span>Clear boxes</button></div>
+    <div class="hint" id="hint"></div>
+    <h2>Navigate</h2>
+    <div><button id="prev"><span class="kbd">&larr;</span>Prev</button>
+      <button id="next" class="primary"><span class="kbd">Enter</span>Save &amp; next</button>
+      <button id="nextUn"><span class="kbd">N</span>Next unlabeled</button></div>
+    <h2>Progress</h2>
+    <div id="stats"></div>
+    <h2>Help</h2>
+    <div id="help">
+      Pick the class first (1/2/3), tick reasons with letter keys, then press Enter.<br>
+      Box target: about 150 images, mostly usable and limited. Draw one box for the cervix,
+      one for the os, and one around visible columnar epithelium if present.<br>
+      Boxes are optional on unusable images.
+    </div>
+  </aside>
+</main>
+<script>
+const REASONS = [
+  ["blur","B","Blur / out of focus"], ["dark","K","Too dark"], ["overexposed","V","Overexposed"],
+  ["glare","G","Glare / reflection"], ["mucus","M","Mucus"], ["blood","L","Blood"],
+  ["speculum","S","Speculum / instrument"], ["frame","F","Cervix partly out of frame"],
+  ["os_hidden","H","Os partly or fully hidden"], ["other","T","Other"]
+];
+const BOX_NAMES = ["cervix","os","columnar"]; const BOX_COLORS = ["#4f8cff","#ff4fd8","#38e07b"];
+const BOX_TARGET = 150; const LS_KEY = "cervixLabels_v1"; const LS_CONS = "cervixConsistency_v1";
+let files = [], idx = 0, labels = {}, cons = {}, consMode = false, consList = [];
+let boxMode = 0, img = null, scale = 1, drag = null;
+try { labels = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e) { labels = {}; }
+try { cons = JSON.parse(localStorage.getItem(LS_CONS) || "{}"); } catch(e) { cons = {}; }
+const $ = s => document.querySelector(s);
+const cv = $("#cv"), ctx = cv.getContext("2d");
+
+// Build reason buttons
+for (const [key, k, text] of REASONS) {
+  const b = document.createElement("button"); b.dataset.r = key;
+  b.innerHTML = `<span class="kbd">${k}</span>${text}`; b.onclick = () => toggleReason(key);
+  $("#reasons").appendChild(b);
+}
+document.querySelectorAll(".classes button").forEach(b => b.onclick = () => setClass(b.dataset.c));
+document.querySelectorAll(".boxmodes button").forEach(b => b.onclick = () => setBoxMode(+b.dataset.b));
+
+function store() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(labels)); localStorage.setItem(LS_CONS, JSON.stringify(cons)); } catch(e) {}
+}
+function activeList() { return consMode ? consList : files; }
+function cur() {
+  const f = activeList()[idx]; if (!f) return null;
+  const db = consMode ? cons : labels;
+  if (!db[f.name]) db[f.name] = { label: "", reasons: [], boxes: [], w: 0, h: 0 };
+  return db[f.name];
+}
+function setClass(c) { const r = cur(); if (!r) return; r.label = c; if (c === "usable") r.reasons = []; render(); store(); }
+function toggleReason(k) { const r = cur(); if (!r) return; const i = r.reasons.indexOf(k);
+  if (i >= 0) r.reasons.splice(i, 1); else r.reasons.push(k); render(); store(); }
+function setBoxMode(m) { boxMode = m; render(); }
+
+$("#folder").onchange = e => {
+  files = [...e.target.files].filter(f => /\.(jpe?g|png)$/i.test(f.name))
+                             .sort((a, b) => a.name.localeCompare(b.name));
+  if (!files.length) { alert("No .jpg or .png images found in that folder."); return; }
+  idx = 0; const firstUn = files.findIndex(f => !(labels[f.name] && labels[f.name].label));
+  if (firstUn > 0) idx = firstUn;
+  $("#empty").style.display = "none"; cv.style.display = "block"; load();
+};
+
+$("#resume").onchange = async e => {
+  const txt = await e.target.files[0].text();
+  const rows = txt.trim().split(/\r?\n/).slice(1);
+  for (const line of rows) {
+    const [filename, label, reasons] = line.split(",");
+    if (!filename) continue;
+    labels[filename] = labels[filename] || { label: "", reasons: [], boxes: [], w: 0, h: 0 };
+    labels[filename].label = label; labels[filename].reasons = reasons ? reasons.split("|").filter(Boolean) : [];
+  }
+  store(); alert(`Loaded ${rows.length} labels. (Boxes resume from the browser's autosave only.)`); render();
+};
+
+function load() {
+  const f = activeList()[idx]; if (!f) return;
+  const url = URL.createObjectURL(f); const im = new Image();
+  im.onload = () => {
+    img = im; const r = cur(); r.w = im.naturalWidth; r.h = im.naturalHeight;
+    const stage = $("#stage").getBoundingClientRect();
+    scale = Math.min(stage.width / im.naturalWidth, stage.height / im.naturalHeight, 1);
+    cv.width = Math.round(im.naturalWidth * scale); cv.height = Math.round(im.naturalHeight * scale);
+    render(); URL.revokeObjectURL(url);
+  };
+  im.src = url;
+}
+
+function render() {
+  const r = cur(); if (!r || !img) return;
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  const all = drag ? r.boxes.concat([drag]) : r.boxes;
+  for (const b of all) {
+    ctx.strokeStyle = BOX_COLORS[b.c]; ctx.lineWidth = 2;
+    ctx.strokeRect(b.x1 * scale, b.y1 * scale, (b.x2 - b.x1) * scale, (b.y2 - b.y1) * scale);
+    ctx.fillStyle = BOX_COLORS[b.c]; ctx.font = "bold 13px system-ui";
+    ctx.fillText(BOX_NAMES[b.c], b.x1 * scale + 4, b.y1 * scale + 15);
+  }
+  const f = activeList()[idx];
+  $("#fname").textContent = `${idx + 1} / ${activeList().length}   ${f.name}`;
+  document.querySelectorAll(".classes button").forEach(b => b.classList.toggle("sel", b.dataset.c === r.label));
+  document.querySelectorAll(".reasons button").forEach(b => b.classList.toggle("sel", r.reasons.includes(b.dataset.r)));
+  document.querySelectorAll(".boxmodes button").forEach(b => b.classList.toggle("sel", +b.dataset.b === boxMode));
+  const boxed = Object.values(labels).filter(x => x.boxes && x.boxes.length).length;
+  let hint = "";
+  if (!consMode && (r.label === "usable" || r.label === "limited") && !r.boxes.length && boxed < BOX_TARGET)
+    hint = `Please box this one (${boxed}/${BOX_TARGET} boxed so far).`;
+  if ((r.label === "limited" || r.label === "unusable") && !r.reasons.length) hint = "Tick at least one reason.";
+  $("#hint").textContent = hint;
+  const c = { usable: 0, limited: 0, unusable: 0 };
+  for (const v of Object.values(labels)) if (c[v.label] !== undefined) c[v.label]++;
+  const total = c.usable + c.limited + c.unusable;
+  $("#stats").innerHTML = `<div><span>Usable</span><b>${c.usable}</b></div><div><span>Limited</span><b>${c.limited}</b></div>
+    <div><span>Unusable</span><b>${c.unusable}</b></div><div><span>Total labeled</span><b>${total}</b></div>
+    <div><span>Images with boxes</span><b>${boxed} / ${BOX_TARGET}</b></div>
+    <div><span>Consistency re-labels</span><b>${Object.values(cons).filter(v => v.label).length} / 50</b></div>`;
+  $("#progress").textContent = `${total} labeled`;
+}
+
+function toImg(ev) { const rc = cv.getBoundingClientRect();
+  return { x: (ev.clientX - rc.left) * (cv.width / rc.width) / scale, y: (ev.clientY - rc.top) * (cv.height / rc.height) / scale }; }
+cv.onmousedown = ev => { if (consMode) return; const p = toImg(ev); drag = { c: boxMode, x1: p.x, y1: p.y, x2: p.x, y2: p.y, sx: p.x, sy: p.y }; };
+cv.onmousemove = ev => { if (!drag) return; const p = toImg(ev);
+  drag.x1 = Math.min(drag.sx, p.x); drag.x2 = Math.max(drag.sx, p.x); drag.y1 = Math.min(drag.sy, p.y); drag.y2 = Math.max(drag.sy, p.y); render(); };
+window.onmouseup = () => { if (!drag) return; const r = cur();
+  if ((drag.x2 - drag.x1) > 5 && (drag.y2 - drag.y1) > 5) {
+    const W = r.w, H = r.h;
+    r.boxes.push({ c: drag.c, x1: Math.max(0, drag.x1), y1: Math.max(0, drag.y1), x2: Math.min(W, drag.x2), y2: Math.min(H, drag.y2) });
+  }
+  drag = null; render(); store(); };
+
+function go(d) { const list = activeList(); idx = Math.max(0, Math.min(list.length - 1, idx + d)); load(); }
+function saveNext() { const r = cur(); if (!r || !r.label) { $("#hint").textContent = "Pick a class first (1, 2 or 3)."; return; } store(); go(1); }
+function nextUnlabeled() { const list = activeList(); const db = consMode ? cons : labels;
+  for (let k = idx + 1; k < list.length; k++) if (!(db[list[k].name] && db[list[k].name].label)) { idx = k; load(); return; }
+  alert("No unlabeled images after this one."); }
+$("#prev").onclick = () => go(-1); $("#next").onclick = saveNext; $("#nextUn").onclick = nextUnlabeled;
+$("#undoBox").onclick = () => { const r = cur(); if (r) { r.boxes.pop(); render(); store(); } };
+$("#clearBox").onclick = () => { const r = cur(); if (r) { r.boxes = []; render(); store(); } };
+
+$("#consBtn").onclick = () => {
+  if (consMode) { consMode = false; idx = 0; $("#modeTag").style.display = "none"; $("#consBtn").textContent = "Start consistency check (50)"; load(); return; }
+  const done = files.filter(f => labels[f.name] && labels[f.name].label);
+  if (done.length < 100) { alert("Label at least 100 images first."); return; }
+  let pool = done.filter(f => !(cons[f.name] && cons[f.name].label));
+  const already = done.filter(f => cons[f.name] && cons[f.name].label);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  consList = already.concat(pool.slice(0, Math.max(0, 50 - already.length)));
+  for (let i = consList.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [consList[i], consList[j]] = [consList[j], consList[i]]; }
+  consMode = true; idx = 0; $("#modeTag").style.display = "inline-block"; $("#consBtn").textContent = "Exit consistency mode"; load();
+};
+
+function download(name, text) { const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; a.click(); }
+$("#exportBtn").onclick = () => {
+  const L = ["filename,label,reasons,img_w,img_h"], B = ["filename,box_class,box_name,x_center,y_center,width,height,img_w,img_h"];
+  for (const [f, v] of Object.entries(labels)) {
+    if (!v.label) continue;
+    L.push([f, v.label, v.reasons.join("|"), v.w, v.h].join(","));
+    for (const b of v.boxes) {
+      const xc = ((b.x1 + b.x2) / 2) / v.w, yc = ((b.y1 + b.y2) / 2) / v.h, bw = (b.x2 - b.x1) / v.w, bh = (b.y2 - b.y1) / v.h;
+      B.push([f, b.c, BOX_NAMES[b.c], xc.toFixed(6), yc.toFixed(6), bw.toFixed(6), bh.toFixed(6), v.w, v.h].join(","));
+    }
+  }
+  download("labels.csv", L.join("\n") + "\n"); setTimeout(() => download("boxes.csv", B.join("\n") + "\n"), 300);
+  const C = ["filename,label,reasons"];
+  for (const [f, v] of Object.entries(cons)) if (v.label) C.push([f, v.label, v.reasons.join("|")].join(","));
+  if (C.length > 1) setTimeout(() => download("relabel.csv", C.join("\n") + "\n"), 600);
+};
+
+window.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "INPUT") return;
+  const k = ev.key.toLowerCase();
+  if (k === "1") setClass("usable"); else if (k === "2") setClass("limited"); else if (k === "3") setClass("unusable");
+  else if (k === "enter" || k === "arrowright") { ev.preventDefault(); saveNext(); }
+  else if (k === "arrowleft") go(-1);
+  else if (k === "n") nextUnlabeled();
+  else if (k === "c") setBoxMode(0); else if (k === "o") setBoxMode(1); else if (k === "e") setBoxMode(2);
+  else if (k === "z") $("#undoBox").click(); else if (k === "x") $("#clearBox").click();
+  else { const r = REASONS.find(x => x[1].toLowerCase() === k); if (r) toggleReason(r[0]); }
+});
+window.addEventListener("resize", () => { if (img) load(); });
+</script>
+</body>
+</html>

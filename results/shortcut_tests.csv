@@ -1,0 +1,5 @@
+perturbation,prediction_flip_rate
+half_resolution_then_upscaled,0.01020408163265306
+jpeg_quality_35,0.061224489795918366
+black_border_8pct,0.08163265306122448
+horizontal_flip,0.08163265306122448

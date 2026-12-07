@@ -1,0 +1,71 @@
+{
+  "versions": {
+    "torch": "2.11.0",
+    "timm": "1.0.30",
+    "scikit-learn": "1.6.1",
+    "ultralytics": "8.4.227"
+  },
+  "reason_threshold": 0.5,
+  "vit_config": {
+    "name": "A_full",
+    "backbone": "vitb",
+    "img_size": 224,
+    "lr": 3e-05,
+    "backbone_lr_mult": 0.1,
+    "epochs": 15,
+    "batch": 16,
+    "dropout": 0.2,
+    "weight_decay": 0.05,
+    "reason_head": true,
+    "reason_weight": 0.5,
+    "freeze": false,
+    "augment": true,
+    "label_smoothing": 0.05,
+    "patience": 4,
+    "warmup_epochs": 1,
+    "seed": 42,
+    "pretrained": true,
+    "input": "full",
+    "grad_clip": 1.0,
+    "workers": 2
+  },
+  "feature_cols": [
+    "sharp_lapvar",
+    "sharp_tenengrad",
+    "brightness",
+    "frac_dark",
+    "frac_saturated",
+    "glare_frac",
+    "red_green_ratio",
+    "lab_a",
+    "lab_b",
+    "cervix_found",
+    "cervix_conf",
+    "cervix_area_frac",
+    "cervix_touches_edge",
+    "os_found",
+    "os_conf",
+    "os_touches_edge",
+    "os_glare_frac",
+    "os_dark_red_frac",
+    "columnar_found",
+    "columnar_area_frac"
+  ],
+  "classes": [
+    "usable",
+    "limited",
+    "unusable"
+  ],
+  "reasons": [
+    "blur",
+    "dark",
+    "overexposed",
+    "glare",
+    "mucus",
+    "blood",
+    "speculum",
+    "frame",
+    "os_hidden",
+    "other"
+  ]
+}

@@ -1,0 +1,4 @@
+iteration,model,test_qwk,recall_unusable
+1,DINOv2 frozen + linear head,0.3013487475915221,0.6923076923076923
+2,Fine-tuned DINOv2 with reason head,0.5948779995966929,0.8
+3,+ synthetic degradation (final),0.5882352941176471,0.7846153846153846
