@@ -4,19 +4,19 @@ There are two ways to use this project: run the trained demo, or reproduce every
 
 ## A. Run the demo app locally (about 5 minutes)
 
-1. Install Python 3.10 or newer.
+1. Install Python 3.10 to 3.12 (tested on 3.12).
 2. Clone the repository and install the dependencies:
    ```bash
-   git clone <this-repo-url> cervix-quality && cd cervix-quality
+   git clone https://github.com/animoh241/cervix-quality--1-.git cervix-quality && cd cervix-quality
    python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    ```
-3. Make sure `models/` contains `yolo_best.pt`, `vit_best.pt`, `rules.json`, `forest.joblib` and `meta.json`. Everything except `vit_best.pt` is in the repository. `vit_best.pt` (343 MB) is too large for GitHub: download it from the Hugging Face Space's **Files** tab (`models/vit_best.pt`, link in the README) and put it in `models/`, or run part B to recreate it.
+3. Make sure `models/` contains `yolo_best.pt`, `vit_best.pt`, `rules.json`, `forest.joblib`, `meta.json`, `ensemble.json` and `columnar.json`. Everything except `vit_best.pt` is in the repository. `vit_best.pt` (343 MB) is too large for GitHub: download it from the [v1.0 release](https://github.com/animoh241/cervix-quality--1-/releases/tag/v1.0) and put it in `models/`, or run part B to recreate it.
 4. Start the app and open the printed URL (usually http://127.0.0.1:7860):
    ```bash
    python app/app.py
    ```
-5. Upload a colposcopy photo. You will get the quality class, reasons, the cervix, os and columnar-epithelium boxes, a Grad-CAM heatmap and the measured parameters.
+5. Upload a colposcopy photo. You will get the quality class, reasons, the cervix, os and columnar-epithelium boxes, a columnar epithelium presence and extent readout, a Grad-CAM heatmap and the measured parameters.
 
 ## B. Reproduce all results
 
@@ -39,9 +39,10 @@ There are two ways to use this project: run the trained demo, or reproduce every
 1. Create a private Kaggle Dataset containing `to_label.zip`, `labels.csv`, `boxes.csv`, `relabel.csv` and a zip of this repository.
 2. Create a new Notebook, import `notebooks/02_train_and_evaluate.ipynb`, attach the dataset (Add Input), and set Accelerator to **GPU T4** and Internet **ON**.
 3. Run All. It runs `scripts/run_all.py`, which trains and evaluates everything and writes `results/` (tables, figures, `summary.md`) and `models/` (weights for the app).
-4. Download `outputs.zip`, unzip it into the repository root (replacing `results/` and `models/`), fit the ensemble (a few minutes on a laptop CPU), then refresh the README tables:
+4. Download `outputs.zip`, unzip it into the repository root (replacing `results/` and `models/`), fit the ensemble and the columnar readout (a few minutes on a laptop CPU), then refresh the README tables:
    ```bash
    python scripts/ensemble.py --img-dir path/to/to_label --labels labeling/labels.csv
+   python scripts/columnar_eval.py --boxes labeling/boxes.csv
    python scripts/update_readme.py
    ```
 
