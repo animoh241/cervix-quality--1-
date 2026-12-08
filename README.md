@@ -306,7 +306,7 @@ src/            config, data (labels, dataset, degrade), detect (YOLO), features
 app/app.py      Gradio demo
 results/        all tables (.csv), summary.md and figures/ produced by run_all.py
 models/         exported weights used by the app
-docs/           video_scripts.md (demo and walkthrough outlines, submission checklist)
+docs/           video_scripts.md (what each video covers, with links)
 tests/          make_fake_data.py for a quick smoke test (python scripts/run_all.py --quick ...)
 data/           README.md: where the images come from and how to rebuild the labeling set
 videos/         README.md: links to the demo and technical walkthrough video
