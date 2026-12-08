@@ -29,7 +29,7 @@ Full step-by-step instructions, including data download and labeling, are in [SE
 ## Video Links
 
 - **Demo video (non-technical):**  https://youtu.be/bhIOOkRBPLI
-- **Technical walkthrough:** https://youtu.be/W06Ln6Lf5bw
+- **Technical walkthrough:** https://youtu.be/QRYFLrX_U1Q
 
 ## Research Question and Motivation
 
