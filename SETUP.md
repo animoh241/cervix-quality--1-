@@ -59,14 +59,4 @@ python scripts/run_all.py --img-dir to_label --labels labeling/labels.csv --boxe
 2. On https://huggingface.co, choose New Space, select the **Gradio** SDK and **CPU basic** hardware, then create it.
 3. In the Space, choose Files, then Add file, then Upload files, and drag in everything inside `space/`. Commit. The build takes about 5 to 10 minutes.
 4. Put the Space URL in the README Quick Start section.
-
-## Quick smoke test (no data needed, CPU, about 5 minutes)
-
-```bash
-python tests/make_fake_data.py /tmp/fake
-python scripts/run_all.py --quick --yolo-epochs 20 --img-dir /tmp/fake/to_label --labels /tmp/fake/labels.csv \
-    --boxes /tmp/fake/boxes.csv --relabel /tmp/fake/relabel.csv --out /tmp/smoke/results \
-    --work /tmp/smoke/work --models /tmp/smoke/models
 ```
-
-This uses synthetic shapes and random weights, so the numbers are meaningless; it only checks that every stage runs.
