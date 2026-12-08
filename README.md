@@ -1,5 +1,5 @@
 # Cervical Image Quality: Explicit Criteria vs a Learned Model
-This is a real-time quality check for phone-based colposcopy photos that labels each image usable, limited or unusable for cervical cancer diagnosis, explains the catergorization, and locates the cervix and os. The goal is to alert a provider in real time if a women's cervix needs to be reimaged. The program compares guideline-style rules, a random forest and a fine-tuned DINOv2 vision transformer, and combines the best two into the final checker.
+This is a real-time quality check for phone-based colposcopy photos that labels each image usable, limited or unusable for cervical cancer diagnosis, explains the categorization, and locates the cervix and os. The goal is to alert a provider in real time if a woman's cervix needs to be reimaged. The program compares guideline-style rules, a random forest and a fine-tuned DINOv2 vision transformer, and combines the best two into the final checker.
 
 ## What it Does
 
