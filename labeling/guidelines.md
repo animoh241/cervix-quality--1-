@@ -36,7 +36,7 @@ For limited and unusable images, tick every reason that applies. For usable imag
 | Os hidden | H | Os partly or fully hidden for any reason |
 | Other | T | Anything else; note examples below |
 
-## Boxes (about 150 images, mostly usable and limited)
+## Boxes (377 images, mostly usable and limited)
 
 - **Cervix (C):** a tight box around the visible cervix.
 - **Os (O):** a tight box around the external os opening.
@@ -48,4 +48,4 @@ After labeling at least 100 images, and ideally at the end of the session, click
 
 ## Notes and rule changes
 
-- (date) (note)
+- No rule changes were made during labeling. All 653 images were labeled under the rules above.
