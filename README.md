@@ -90,7 +90,7 @@ The model was developed as a planned sequence; at each step the evaluation decid
 
 ## Key Findings
 
-- **Combining the learned and explicit models gives the best outcomes** The final model averages the ViT and random forest and shifts the decision thresholds, with both chosen on the validation split only. On the test set it doubles recall for the hard "limited" class (0.18 to 0.41), raises macro F1 from 0.531 to 0.572, and cuts the costliest error, an unusable photo accepted as usable, from 6.2% to 1.5%. Overall accuracy stays at 65%. Other combinations reached 68 to 69% test accuracy, but they were not the ones validation picked, so they are reported only for comparison.
+- **Combining the learned and explicit models gives the best results on the costliest errors** The final model averages the ViT and random forest and shifts the decision thresholds, with both chosen on the validation split only. On the test set it doubles recall for the hard "limited" class (0.18 to 0.41), raises macro F1 from 0.531 to 0.572, and cuts the costliest error, an unusable photo accepted as usable, from 6.2% to 1.5%. Overall accuracy stays at 65%. Other combinations reached 68 to 69% test accuracy, but they were not the ones validation picked, so they are reported only for comparison.
 - **The learned model beats explicit criteria, and nearly reaches my own labeling consistency** On the test set the fine-tuned ViT reached QWK 0.588, against 0.388 for guideline-style threshold rules and 0.556 for a random forest on the same explicit parameters. My blind re-labeling of 50 images agreed with my first pass at QWK 0.661, so the ViT reaches about 89% of the practical ceiling.
 - **Explicit rules' cutoffs are too sharp** The fitted rules rejected more than half of genuinely usable images (usable recall 0.45) because they collapse sharpness into a single cut-off and treat any glare near the os as a problem. In the counterfactual sweeps the rules flip almost every usable image to "not usable" at the first, mildest step of blur or glare, while the ViT degrades gradually (P(not usable) rises from 0.40 to 0.86 as blur sigma goes from 0 to 6).
 - **The explicit model relies on anatomy being found, not sharpness** SHAP shows the forest's strongest parameters are the detector's cervix confidence, cervix area and columnar-epithelium area, ahead of every sharpness, exposure and glare measure. Detector confidence acts as an integrated quality signal that no single written criterion captures.
@@ -294,7 +294,7 @@ From the fine-tuned YOLO detector, scored against my own boxes (presence thresho
 - My own labels are only moderately consistent (blind re-label QWK 0.661, exact agreement 72%), mainly at the usable/limited boundary; this caps any model and is a finding in itself about how fuzzy the "limited" category is.
 - The columnar-epithelium readout is box-based and experimental: rectangles overstate the area of an irregular region, and presence detection is only modestly better than chance.
 - The os detector is the weakest part of the explicit pipeline (os mAP@0.5 0.50 vs 0.84 for the cervix), which limits how well the rules can measure os visibility.
-- Research demo only. This has not validated for clinical use.
+- Research demo only. This has not been validated for clinical use.
 
 ## Repository Structure
 
