@@ -49,5 +49,6 @@ Found during the smoke test of the generated code, before any real training:
 - The first version of the rules treated "os not detected" as automatically unusable. With an imperfect detector that pushed almost everything to unusable. The rule now learns, from the training data, whether a missing os means limited or unusable.
 - Learning rates were printed as `0.000` in the result tables; the table formatter now uses scientific notation for small values.
 - The labeling tool's folder picker could not be driven by a list of files in testing, so testing used a directory input instead.
-
-<!-- TODO (you): add anything you had to fix or change while running on Kaggle, with one line each. Examples: a path that did not resolve, a package version, a parameter you changed after looking at results, a labeling rule you revised. Be specific; this section is graded. -->
+- Pushing to GitHub failed with HTTP 408 because large model files were in the history and the repository root was the wrong folder. I re-initialized the repository in the project folder and moved the 343 MB `vit_best.pt` to a GitHub release instead.
+- After the tuning sweep showed the 1e-5 learning rate barely learned (validation QWK 0.11), I raised the learning rate to 3e-5 and switched to ViT-B.
+- I corrected SETUP.md directly on GitHub after checking each step against my own setup.
